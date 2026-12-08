@@ -583,6 +583,38 @@ function moveRight() {
     }
 }
 
+const move_list = {
+    "left": moveLeft,
+    "up": moveUp,
+    "right": moveRight,
+    "down": moveDown
+};
+
+const move_undos = {
+    "left": moveRight,
+    "up": moveDown,
+    "right": moveLeft,
+    "down": moveUp
+};
+
+function chainMoves(moves) {
+    let last_x = player_x;
+    let last_y = player_y;
+    let count = 0;
+    for (const move of moves) {
+        move_list[move]();
+        if (last_x === player_x && last_y === player_y) {
+            for (let i = count - 1; i > -1; i--) {
+                move_undos[moves[i]]();
+            }
+            return
+        }
+        last_x = player_x
+        last_y = player_y
+        count += 1;
+    }
+}
+
 document.addEventListener("keydown", function (event) {
     if (event.key == "ArrowUp" || event.key == "w") {
         if (document.activeElement !== level_select) {
@@ -792,35 +824,59 @@ canvas.addEventListener("pointermove", function (event) {
         if (draw_mode === 2) {
             if (mouse_x - player_x === 1 && mouse_y - player_y === 1) {
                 if (!walls_v[player_y][mouse_x] && !walls_h[mouse_y][mouse_x]) {
-                    moveRight();
-                    moveDown();
+                    chainMoves(["right", "down"]);
                 } else if (!walls_h[mouse_y][player_x] && !walls_v[mouse_y][mouse_x]) {
-                    moveDown();
-                    moveRight();
+                    chainMoves(["down", "right"]);
                 }
             } else if (mouse_x - player_x === 1 && mouse_y - player_y === -1) {
                 if (!walls_v[player_y][mouse_x] && !walls_h[player_y][mouse_x]) {
-                    moveRight();
-                    moveUp();
+                    chainMoves(["right", "up"]);
                 } else if (!walls_h[player_y][player_x] && !walls_v[mouse_y][mouse_x]) {
-                    moveUp();
-                    moveRight();
+                    chainMoves(["up", "right"]);
                 }
             } else if (mouse_x - player_x === -1 && mouse_y - player_y === 1) {
                 if (!walls_v[player_y][player_x] && !walls_h[mouse_y][mouse_x]) {
-                    moveLeft();
-                    moveDown();
+                    chainMoves(["left", "down"]);
                 } else if (!walls_h[mouse_y][player_x] && !walls_v[mouse_y][player_x]) {
-                    moveDown();
-                    moveLeft();
+                    chainMoves(["down", "left"]);
                 }
             } else if (mouse_x - player_x === -1 && mouse_y - player_y === -1) {
                 if (!walls_v[player_y][player_x] && !walls_h[player_y][mouse_x]) {
-                    moveLeft();
-                    moveUp();
+                    chainMoves(["left", "up"]);
                 } else if (!walls_h[player_y][player_x] && !walls_v[mouse_y][player_x]) {
-                    moveUp();
-                    moveLeft();
+                    chainMoves(["up", "left"]);
+                }
+            } else if (mouse_x - player_x === 1 && mouse_y - player_y === 0) {
+                let under_blocked = walls_h[player_y + 1][player_x] || walls_v[player_y + 1][mouse_x] || walls_h[player_y + 1][mouse_x];
+                let over_blocked = walls_h[player_y][player_x] || walls_v[player_y - 1][mouse_x] || walls_h[player_y][mouse_x];
+                if (over_blocked && !under_blocked) {
+                    chainMoves(["down", "right", "up"]);
+                } else if (under_blocked && !over_blocked) {
+                    chainMoves(["up", "right", "down"]);
+                }
+            } else if (mouse_x - player_x === -1 && mouse_y - player_y === 0) {
+                let under_blocked = walls_h[player_y + 1][mouse_x] || walls_v[player_y + 1][player_x] || walls_h[player_y + 1][player_x];
+                let over_blocked = walls_h[player_y][mouse_x] || walls_v[player_y - 1][player_x] || walls_h[player_y][player_x];
+                if (over_blocked && !under_blocked) {
+                    chainMoves(["down", "left", "up"]);
+                } else if (under_blocked && !over_blocked) {
+                    chainMoves(["up", "left", "down"]);
+                }
+            } else if (mouse_x - player_x === 0 && mouse_y - player_y === 1) {
+                let left_blocked = walls_v[player_y][player_x] || walls_h[mouse_y][player_x - 1] || walls_v[mouse_y][player_x];
+                let right_blocked = walls_v[player_y][player_x + 1] || walls_h[mouse_y][player_x + 1] || walls_v[mouse_y][player_x + 1];
+                if (right_blocked && !left_blocked) {
+                    chainMoves(["left", "down", "right"]);
+                } else if (left_blocked && !right_blocked) {
+                    chainMoves(["right", "down", "left"]);
+                }
+            } else if (mouse_x - player_x === 0 && mouse_y - player_y === -1) {
+                let left_blocked = walls_v[mouse_y][player_x] || walls_h[player_y][player_x - 1] || walls_v[player_y][player_x];
+                let right_blocked = walls_v[mouse_y][player_x + 1] || walls_h[player_y][player_x + 1] || walls_v[player_y][player_x + 1];
+                if (right_blocked && !left_blocked) {
+                    chainMoves(["left", "up", "right"]);
+                } else if (left_blocked && !right_blocked) {
+                    chainMoves(["right", "up", "left"]);
                 }
             }
         }
