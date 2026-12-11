@@ -84,7 +84,7 @@ setInterval(function () {
     const currentTimestamp = Date.now();
     const elapsed = currentTimestamp - lastTimestamp;
     localLastTimestamp = Number(localStorage.getItem("lastUpdateTimestamp"));
-    if (timeUpdated && !(localLastTimestamp === null) && !(lastTimestamp === localLastTimestamp)) {
+    if (timeUpdated && !(localLastTimestamp === 0) && !(lastTimestamp === localLastTimestamp)) {
         time_warning_text.textContent = `Timer counting up too quickly? Check if you have other tabs open!`
     }
     lastTimestamp = currentTimestamp;
