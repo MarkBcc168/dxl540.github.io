@@ -10,6 +10,7 @@ const status_text = document.getElementById("status");
 const time_text = document.getElementById("timeText");
 const time_display = document.getElementById("time");
 const upper_text = document.getElementById("introText");
+const time_warning_text = document.getElementById("timeWarning");
 
 const dark_button = document.getElementById("darkModeButton");
 let dark_mode = false;
@@ -37,6 +38,7 @@ if (localStorage.getItem("controlsHidden") === "true") {
 let adventLevelTimes;
 let adventLevelSolved;
 let lastTimestamp = Date.now();
+let timeUpdated = false;
 
 if (localStorage.getItem("adventLevelTimes") === null) {
     adventLevelTimes = {};
@@ -81,40 +83,49 @@ function show_time(milliseconds) {
 setInterval(function () {
     const currentTimestamp = Date.now();
     const elapsed = currentTimestamp - lastTimestamp;
-
-    if (!adventLevelSolved[level_id]) {
-        adventLevelTimes[level_id] += elapsed;
-        time_text.textContent = `Time elapsed`;
-        time_display.textContent = `${show_time(adventLevelTimes[level_id])}`;
+    localLastTimestamp = Number(localStorage.getItem("lastUpdateTimestamp"));
+    if (timeUpdated && !(localLastTimestamp === null) && !(lastTimestamp === localLastTimestamp)) {
+        time_warning_text.textContent = `Timer counting up too quickly? Check if you have other tabs open!`
     }
+    lastTimestamp = currentTimestamp;
+    localStorage.setItem("lastUpdateTimestamp", lastTimestamp);
+    timeUpdated = true;
+    if (!document.hidden) {
+        adventLevelTimes = JSON.parse(localStorage.getItem("adventLevelTimes"));
+        adventLevelSolved = JSON.parse(localStorage.getItem("adventLevelSolved"));
 
-    if (level_select.selectedIndex === 0) {
-        if (days_since_start < 1) {
-            let time_to_start = start_date - currentTimestamp;
-            if (time_to_start > 0) {
-                upper_text.innerHTML = `The <b>2026 Number Mazes Advent Calendar</b> starts in ${show_time(time_to_start)}!
-Once the calendar starts, refresh the page to see the first puzzle!
-Rules and tutorial can be found <a href=https://dxl540.github.io/number-maze>here</a>.
+        if (!adventLevelSolved[level_id]) {
+            adventLevelTimes[level_id] += elapsed;
+            time_text.textContent = `Time elapsed`;
+            time_display.textContent = `${show_time(adventLevelTimes[level_id])}`;
+        }
 
-Thanks to Frank Wang, Mark Saengrungkongka, and Isabella Zhu for testsolving!
-Thanks to Mark Saengrungkongka for helping with UI redesign!
+        if (level_select.selectedIndex === 0) {
+            if (days_since_start < 1) {
+                let time_to_start = start_date - currentTimestamp;
+                if (time_to_start > 0) {
+                    upper_text.innerHTML = `The <b>2026 Number Mazes Advent Calendar</b> starts in ${show_time(time_to_start)}!
+    Once the calendar starts, refresh the page to see the first puzzle!
+    Rules and tutorial can be found <a href=https://dxl540.github.io/number-maze>here</a>.
 
-During the calendar, you'll be able to view and share your overall results here.`
-            } else {
-                upper_text.innerHTML = `The <b>2026 Number Mazes Advent Calendar</b> has started!
-<b>Refresh the page</b> to see the first puzzle!
-Rules and tutorial can be found <a href=https://dxl540.github.io/number-maze>here</a>.
+    Thanks to Frank Wang, Mark Saengrungkongka, and Isabella Zhu for testsolving!
+    Thanks to Mark Saengrungkongka for helping with UI redesign!
 
-Thanks to Frank Wang, Mark Saengrungkongka, and Isabella Zhu for testsolving!
-Thanks to Mark Saengrungkongka for helping with UI redesign!
+    During the calendar, you'll be able to view and share your overall results here.`
+                } else {
+                    upper_text.innerHTML = `The <b>2026 Number Mazes Advent Calendar</b> has started!
+    <b>Refresh the page</b> to see the first puzzle!
+    Rules and tutorial can be found <a href=https://dxl540.github.io/number-maze>here</a>.
 
-During the calendar, you'll be able to view and share your overall results here.`
+    Thanks to Frank Wang, Mark Saengrungkongka, and Isabella Zhu for testsolving!
+    Thanks to Mark Saengrungkongka for helping with UI redesign!
+
+    During the calendar, you'll be able to view and share your overall results here.`
+                }
             }
         }
+        localStorage.setItem("adventLevelTimes", JSON.stringify(adventLevelTimes));
     }
-
-    lastTimestamp = currentTimestamp;
-    localStorage.setItem("adventLevelTimes", JSON.stringify(adventLevelTimes));
 }, 250);
 
 let mouse_down = false;

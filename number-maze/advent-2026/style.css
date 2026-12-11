@@ -154,6 +154,8 @@ body.dark button:hover {
     margin-top: 15px;
     margin-bottom: 7px;
     vertical-align: middle;
+    justify-content: center;
+    display: flex;
 }
 
 #share {
@@ -169,6 +171,15 @@ body.dark button:hover {
     font-size: 12px;
     text-align: center;
     max-width: 90vw;
+    overflow-wrap: break-word;
+    margin-top: 0px;
+    vertical-align: middle;
+}
+
+#timeWarning {
+    white-space: pre-line;
+    font-size: 12px;
+    text-align: center;
     overflow-wrap: break-word;
     margin-top: 0px;
     vertical-align: middle;
