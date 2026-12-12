@@ -38,6 +38,7 @@ if (localStorage.getItem("controlsHidden") === "true") {
 let adventLevelTimes;
 let adventLevelSolved;
 let lastTimestamp = Date.now();
+localStorage.setItem("lastUpdateTimestamp", lastTimestamp);
 let timeUpdated = false;
 
 if (localStorage.getItem("adventLevelTimes") === null) {
@@ -84,7 +85,7 @@ setInterval(function () {
     const currentTimestamp = Date.now();
     const elapsed = currentTimestamp - lastTimestamp;
     localLastTimestamp = Number(localStorage.getItem("lastUpdateTimestamp"));
-    if (timeUpdated && !(localLastTimestamp === 0) && !(lastTimestamp === localLastTimestamp)) {
+    if (timeUpdated && !(lastTimestamp === localLastTimestamp)) {
         time_warning_text.textContent = `Timer counting up too quickly? Check if you have other tabs open!`
     }
     lastTimestamp = currentTimestamp;
@@ -287,6 +288,7 @@ During the calendar, you'll be able to view and share your overall results here.
             intro_text = `The <b>2026 Number Mazes Advent Calendar</b> has concluded!
 You can still continue working on the puzzles; they'll stay on this site indefinitely.
 Rules and tutorial can be found <a href=https://dxl540.github.io/number-maze>here</a>.
+(Remember that Day 0 is <i>much harder</i> than Day 1!)
 
 Thanks to Frank Wang, Mark Saengrungkongka, and Isabella Zhu for testsolving!
 Thanks to Mark Saengrungkongka for helping with UI redesign!
