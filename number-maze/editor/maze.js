@@ -769,7 +769,7 @@ function chainMoves(moves) {
 document.addEventListener("keydown", function (event) {
     if (start_selected) {
         if (event.key === "Enter") {
-            if (selected_text.match(/-?\d+/)) {
+            if (selected_text.match(/^-?\d+$/)) {
                 start_num = Number(selected_text);
             } else {
                 start_num = 1;
@@ -784,7 +784,7 @@ document.addEventListener("keydown", function (event) {
         updateLevel();
     } else if (target_selected) {
         if (event.key === "Enter") {
-            if (selected_text.match(/-?\d+/)) {
+            if (selected_text.match(/^-?\d+$/)) {
                 target_num = Number(selected_text);
             } else {
                 target_num = 1;
@@ -798,7 +798,7 @@ document.addEventListener("keydown", function (event) {
         updateLevel();
     } else if (tile_selected) {
         if (event.key === "Enter") {
-            if (selected_text.match(/[+x\/-]\d+/)) {
+            if (selected_text.match(/^[+x\/-](\d+)$/)) {
                 maze[selected_y][selected_x] = selected_text;
             } else {
                 maze[selected_y][selected_x] = "";
@@ -1015,6 +1015,7 @@ close_button.addEventListener("click", function () {
 
 let canSelectStart = true;
 let canSelectTarget = true;
+let canSelectSame = true;
 
 canvas.addEventListener("pointerdown", function (event) {
     const unclipped_mouse_x = Math.floor((event.clientX - rect.left - half_wall_size) / tile_size * scale_x);
@@ -1025,6 +1026,7 @@ canvas.addEventListener("pointerdown", function (event) {
 
     canSelectStart = true;
     canSelectTarget = true;
+    canSelectSame = !tile_selected;
     if (!playActive && start_selected) {
         start_selected = false;
         canSelectStart = false;
@@ -1046,7 +1048,6 @@ canvas.addEventListener("pointerdown", function (event) {
         }
         updateLevel();
     }
-
     tile_selected = false;
     intro_selected = false;
     mouse_down = true;
@@ -1072,7 +1073,7 @@ canvas.addEventListener("pointerup", function (event) {
                 target_selected = true;
                 selected_text = String(target_num);
             }
-        } else if (selected_x !== mouse_x || selected_y !== mouse_y) {
+        } else if (canSelectSame || (selected_x !== mouse_x || selected_y !== mouse_y)) {
             tile_selected = true;
             selected_x = mouse_x;
             selected_y = mouse_y;
