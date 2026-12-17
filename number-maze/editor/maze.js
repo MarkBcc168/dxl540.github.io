@@ -983,15 +983,21 @@ delete_level.addEventListener("click", function () {
 });
 
 rename_level.addEventListener("click", function () {
-    title = window.prompt("Enter level title:", title);
-    level_select.options[level_select.selectedIndex].textContent = title;
-    updateLevel();
+    const inp = window.prompt("Enter level title:", title);
+    if (inp !== null) {
+        title = inp;
+        level_select.options[level_select.selectedIndex].textContent = title;
+        updateLevel();
+    }
 });
 
 intro_change.addEventListener("click", function () {
-    intro_text = window.prompt("Enter flavor text (HTML tags work):", intro_text);
-    upper_text.innerHTML = intro_text;
-    updateLevel();
+    const inp = window.prompt("Enter flavor text (HTML tags work):", intro_text);
+    if (inp !== null) {
+        intro_text = inp;
+        upper_text.innerHTML = intro_text;
+        updateLevel();
+    }
 });
 
 save_level.addEventListener("click", saveLevel);
