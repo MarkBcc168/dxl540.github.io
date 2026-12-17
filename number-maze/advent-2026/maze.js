@@ -221,7 +221,7 @@ function scalePixels() {
     canvas.height = Math.floor(dpr * default_height);
     const display_width = Math.floor(Math.min(default_width, window.innerWidth * 0.9));
     canvas.style.width = `${display_width}px`;
-    canvas.style.height = `${Math.floor(display_width * canvas.width / canvas.height)}px`;
+    canvas.style.height = `${Math.floor(display_width * canvas.height / canvas.width)}px`;
     ctx.scale(dpr, dpr);
 }
 
@@ -798,7 +798,7 @@ canvas.addEventListener("pointermove", function (event) {
         const unclipped_mouse_x = Math.floor((event.clientX - rect.left - half_wall_size) / tile_size * scale_x);
         const mouse_x = Math.min(width - 1, Math.max(0, unclipped_mouse_x));
         const unclipped_mouse_y = Math.floor((event.clientY - rect.top - half_wall_size) / tile_size * scale_y);
-        const mouse_y = Math.min(width - 1, Math.max(0, unclipped_mouse_y));
+        const mouse_y = Math.min(height - 1, Math.max(0, unclipped_mouse_y));
 
         const mouse_x_delta = mouse_x - last_mouse_x;
         const mouse_y_delta = mouse_y - last_mouse_y;
@@ -919,6 +919,7 @@ function updateScale() {
 }
 
 window.addEventListener("resize", draw);
+window.addEventListener("scroll", updateScale);
 visualViewport.addEventListener("resize", draw);
 window.addEventListener("load", updateScale);
 
