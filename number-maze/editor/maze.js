@@ -1285,6 +1285,8 @@ expand_up.addEventListener("click", function () {
     start_y += 1;
     player_y = start_y;
     target_y += 1;
+    maze[start_y][start_x] = "";
+    maze[target_y][target_x] = "";
 
     updateLevel();
 });
@@ -1318,6 +1320,8 @@ expand_left.addEventListener("click", function () {
     start_x += 1;
     player_x = start_x;
     target_x += 1;
+    maze[start_y][start_x] = "";
+    maze[target_y][target_x] = "";
 
     updateLevel();
 });
@@ -1345,9 +1349,11 @@ contract_down.addEventListener("click", function () {
         if (start_y > 0) {
             start_y -= 1;
             player_y = start_y;
+            maze[start_y][start_x] = "";
         }
         if (target_y > 0) {
             target_y -= 1;
+            maze[target_y][target_x] = "";
         }
 
         updateLevel();
@@ -1364,9 +1370,11 @@ contract_up.addEventListener("click", function () {
         if (start_y >= height) {
             start_y = height - 1;
             player_y = start_y;
+            maze[start_y][start_x] = "";
         }
         if (target_y >= height) {
             target_y = height - 1;
+            maze[target_y][target_x] = "";
         }
 
         updateLevel();
@@ -1386,9 +1394,11 @@ contract_right.addEventListener("click", function () {
         if (start_x > 0) {
             start_x -= 1;
             player_x = start_x;
+            maze[start_y][start_x] = "";
         }
         if (target_x > 0) {
             target_x -= 1;
+            maze[target_y][target_x] = "";
         }
 
         updateLevel();
@@ -1408,9 +1418,11 @@ contract_left.addEventListener("click", function () {
         if (start_x >= width) {
             start_x = width - 1;
             player_x = start_x;
+            maze[start_y][start_x] = "";
         }
         if (target_x >= width) {
             target_x = width - 1;
+            maze[target_y][target_x] = "";
         }
 
         updateLevel();
