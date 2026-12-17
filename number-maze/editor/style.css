@@ -267,6 +267,10 @@ body.dark button:hover {
     place-items: center;
 }
 
+#grid button.hidden {
+    display: none;
+}
+
 #game {
     touch-action: none;
     grid-row: 3;

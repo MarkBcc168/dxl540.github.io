@@ -108,6 +108,7 @@ const left_button = document.getElementById("leftButton");
 const right_button = document.getElementById("rightButton");
 const undo_button = document.getElementById("undoButton");
 
+const grid = document.getElementById("grid");
 const expand_up = document.getElementById("expandUp");
 const expand_down = document.getElementById("expandDown");
 const expand_left = document.getElementById("expandLeft");
@@ -228,7 +229,7 @@ function scalePixels() {
 
     canvas.width = Math.floor(dpr * default_width);
     canvas.height = Math.floor(dpr * default_height);
-    const display_width = Math.floor(Math.min(default_width, window.innerWidth * 0.9 - 120));
+    const display_width = Math.floor(Math.min(default_width, window.innerWidth * 0.9 - (playActive ? 0 : 120)));
     canvas.style.width = `${display_width}px`;
     canvas.style.height = `${Math.floor(display_width * canvas.height / canvas.width)}px`;
     ctx.scale(dpr, dpr);
@@ -328,11 +329,21 @@ function initialize_maze(level_number, level_changed) {
     canvas.classList.toggle("hidden", false);
     upper_text.classList.toggle("hidden", false);
     controls.classList.toggle("hidden", true);
-    share_button.classList.toggle("hidden", true);
     status_text.classList.toggle("hidden", true);
     time_text.classList.toggle("hidden", true);
     time_display.classList.toggle("hidden", true);
     intro_change.classList.toggle("hidden", false);
+
+    expand_up.classList.toggle("hidden", false);
+    expand_down.classList.toggle("hidden", false);
+    expand_left.classList.toggle("hidden", false);
+    expand_right.classList.toggle("hidden", false);
+    contract_down.classList.toggle("hidden", false);
+    contract_up.classList.toggle("hidden", false);
+    contract_right.classList.toggle("hidden", false);
+    contract_left.classList.toggle("hidden", false);
+    grid.style.gridTemplateRows = `30px 30px 1fr 30px 30px`;
+    grid.style.gridTemplateColumns = `30px 30px 1fr 30px 30px`;
     play_level.innerHTML = `<span class="material-symbols-outlined">play_arrow</span>`;
 
     tile_selected = false;
@@ -385,6 +396,17 @@ function play_maze(resetTimer) {
     time_text.classList.toggle("hidden", false);
     time_display.classList.toggle("hidden", false);
     intro_change.classList.toggle("hidden", true);
+
+    expand_up.classList.toggle("hidden", true);
+    expand_down.classList.toggle("hidden", true);
+    expand_left.classList.toggle("hidden", true);
+    expand_right.classList.toggle("hidden", true);
+    contract_down.classList.toggle("hidden", true);
+    contract_up.classList.toggle("hidden", true);
+    contract_right.classList.toggle("hidden", true);
+    contract_left.classList.toggle("hidden", true);
+    grid.style.gridTemplateRows = `0px 0px 1fr 0px 0px`;
+    grid.style.gridTemplateColumns = `0px 0px 1fr 0px 0px`;
 
     tile_selected = false;
     selected_x = -2;
@@ -1270,77 +1292,85 @@ canvas.addEventListener("pointermove", function (event) {
 });
 
 expand_up.addEventListener("click", function () {
-    const new_row = new Array(width).fill("");
-    maze.splice(0, 0, new_row);
+    if (!playActive) {
+        const new_row = new Array(width).fill("");
+        maze.splice(0, 0, new_row);
 
-    const new_walls_h = new Array(width).fill(0);
-    walls_h.splice(1, 0, new_walls_h);
+        const new_walls_h = new Array(width).fill(0);
+        walls_h.splice(1, 0, new_walls_h);
 
-    const new_walls_v = new Array(width + 1).fill(0);
-    new_walls_v[0] = 1;
-    new_walls_v[width] = 1;
-    walls_v.splice(0, 0, new_walls_v);
+        const new_walls_v = new Array(width + 1).fill(0);
+        new_walls_v[0] = 1;
+        new_walls_v[width] = 1;
+        walls_v.splice(0, 0, new_walls_v);
 
-    height += 1;
-    start_y += 1;
-    player_y = start_y;
-    target_y += 1;
-    maze[start_y][start_x] = "";
-    maze[target_y][target_x] = "";
+        height += 1;
+        start_y += 1;
+        player_y = start_y;
+        target_y += 1;
+        maze[start_y][start_x] = "";
+        maze[target_y][target_x] = "";
 
-    updateLevel();
+        updateLevel();
+    }
 });
 
 expand_down.addEventListener("click", function () {
-    const new_row = new Array(width).fill("");
-    maze.push(new_row);
+    if (!playActive) {
+        const new_row = new Array(width).fill("");
+        maze.push(new_row);
 
-    const new_walls_h = new Array(width).fill(0);
-    walls_h.splice(-1, 0, new_walls_h);
+        const new_walls_h = new Array(width).fill(0);
+        walls_h.splice(-1, 0, new_walls_h);
 
-    const new_walls_v = new Array(width + 1).fill(0);
-    new_walls_v[0] = 1;
-    new_walls_v[width] = 1;
-    walls_v.push(new_walls_v);
+        const new_walls_v = new Array(width + 1).fill(0);
+        new_walls_v[0] = 1;
+        new_walls_v[width] = 1;
+        walls_v.push(new_walls_v);
 
-    height += 1;
+        height += 1;
 
-    updateLevel();
+        updateLevel();
+    }
 });
 
 expand_left.addEventListener("click", function () {
-    for (let i = 0; i < height; i++) {
-        maze[i].splice(0, 0, "");
-        walls_h[i].splice(0, 0, i === 0 ? 1 : 0);
-        walls_v[i].splice(1, 0, 0);
+    if (!playActive) {
+        for (let i = 0; i < height; i++) {
+            maze[i].splice(0, 0, "");
+            walls_h[i].splice(0, 0, i === 0 ? 1 : 0);
+            walls_v[i].splice(1, 0, 0);
+        }
+        walls_h[height].splice(0, 0, 1);
+
+        width += 1;
+        start_x += 1;
+        player_x = start_x;
+        target_x += 1;
+        maze[start_y][start_x] = "";
+        maze[target_y][target_x] = "";
+
+        updateLevel();
     }
-    walls_h[height].splice(0, 0, 1);
-
-    width += 1;
-    start_x += 1;
-    player_x = start_x;
-    target_x += 1;
-    maze[start_y][start_x] = "";
-    maze[target_y][target_x] = "";
-
-    updateLevel();
 });
 
 expand_right.addEventListener("click", function () {
-    for (let i = 0; i < height; i++) {
-        maze[i].push("");
-        walls_h[i].push(i === 0 ? 1 : 0);
-        walls_v[i].splice(-1, 0, 0);
+    if (!playActive) {
+        for (let i = 0; i < height; i++) {
+            maze[i].push("");
+            walls_h[i].push(i === 0 ? 1 : 0);
+            walls_v[i].splice(-1, 0, 0);
+        }
+        walls_h[height].push(1);
+
+        width += 1;
+
+        updateLevel();
     }
-    walls_h[height].push(1);
-
-    width += 1;
-
-    updateLevel();
 });
 
 contract_down.addEventListener("click", function () {
-    if (height > 1) {
+    if (!playActive && height > 1) {
         maze.splice(0, 1);
         walls_h.splice(1, 1);
         walls_v.splice(0, 1);
@@ -1361,7 +1391,7 @@ contract_down.addEventListener("click", function () {
 });
 
 contract_up.addEventListener("click", function () {
-    if (height > 1) {
+    if (!playActive && height > 1) {
         maze.splice(-1, 1);
         walls_h.splice(-2, 1);
         walls_v.splice(-1, 1);
@@ -1382,7 +1412,7 @@ contract_up.addEventListener("click", function () {
 });
 
 contract_right.addEventListener("click", function () {
-    if (width > 1) {
+    if (!playActive && width > 1) {
         for (let i = 0; i < height; i++) {
             maze[i].splice(0, 1);
             walls_h[i].splice(0, 1);
@@ -1406,7 +1436,7 @@ contract_right.addEventListener("click", function () {
 });
 
 contract_left.addEventListener("click", function () {
-    if (width > 1) {
+    if (!playActive && width > 1) {
         for (let i = 0; i < height; i++) {
             maze[i].splice(-1, 1);
             walls_h[i].splice(-1, 1);
